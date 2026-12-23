@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pico LED</title>
+</head>
+<body>
+  <h1>LED is <span id="status">%s</span></h1>
+  <button onclick="send('on')">AAN</button>
+  <button onclick="send('off')">UIT</button>
+
+  <h2>Ledstrip: <span id="ledval"></span></h2>
+  <input type="range" id="slider" min="1" max="7" step="1" value="%d"
+         oninput="showVal()" onchange="setLed()">
+
+  <script>
+    var slider = document.getElementById('slider');
+    var ledval = document.getElementById('ledval');
+
+    function showVal() { ledval.textContent = 'LED ' + slider.value; }
+
+    function send(cmd) {
+      fetch('/' + cmd)
+        .then(function (r) { return r.text(); })
+        .then(function (t) { document.getElementById('status').textContent = t; })
+        .catch(function () { document.getElementById('status').textContent = 'fout'; });
+    }
+
+    // Pas versturen bij loslaten, zodat de ESP niet wordt overspoeld
+    function setLed() {
+      fetch('/led?n=' + slider.value)
+        .then(function (r) { return r.text(); })
+        .then(function (t) { ledval.textContent = t; })
+        .catch(function () { ledval.textContent = 'fout'; });
+    }
+
+    showVal();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+.program ws2812
+
+.side_set 1                         ;configure 1 pin to be able to set to data with side command
+
+.wrap_target
+    start:
+        OUT x,1         side 0 [2]  ; take 1 bit input from fifo buffer and put in var x
+                                    ; Also put output pin low and wait extra 2 clockcyles
+        jmp !x bit_zero side 1 [2]  ; if x is zero jump to zero otherwise continu
+                                    ; Also put output pin high and wait extra 2 clockcyles
+        jmp start       side 1 [3]  ; go back for next bit and make pin 0 
+                                    ; Also wait 3 extra clockcyles
+    bit_zero:
+        NOP             side 0 [3]  ; do noting and make pin 0
+                                    ; Also wait 3 extra clockcyles
+.wrap                               ;jump back to .wrap_target
+                        
+
+; gemeten waarden 1 versturen
+
+; 7 cyles hoog daarna 3 cycles laag
+
+; gemeten waarden 0 versturen 
+
+; 3 cyles hoog daarna 7 cyles laag

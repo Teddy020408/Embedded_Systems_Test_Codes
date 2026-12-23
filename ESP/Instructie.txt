@@ -1,0 +1,11 @@
+Connect gpio0 van esp aan gnd start esp op
+
+Connect uart correct dit is op de kast van school al gedaan.
+
+Flash Uart door sturen code op de rp2040.
+
+esptool --chip esp8266 --port /dev/ttyACM0 --baud 115200 --before no-reset erase-flash
+Dit haalt de firware die op de esp staat eraf
+
+esptool --chip esp8266 --port /dev/ttyACM0 --baud 115200 --before no-reset write-flash 0x0 firmware_patched.bin
+Dit zet de code op de esp

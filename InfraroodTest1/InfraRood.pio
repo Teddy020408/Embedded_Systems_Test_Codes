@@ -1,0 +1,32 @@
+.program InfraRood
+
+.wrap_target
+
+start:
+
+    set X, 30                       ; 30 clokcyles voor het begin 9ms header
+    wait 0 pin 0                    ; Eerste data wordt verzonden vanaf nu
+
+Low_data_loop:
+    jmp pin Measure_High_Value      ; 30 clokcyles zijn niet geweest voordat pin wijzigt dus is het data
+    jmp x-- Low_data_loop           ; Loop terug om te meten of het data of header is
+
+    mov ISR, NULL                   ; Als het process hiervoor bij komt is het een header dus wordt de shift register leeg gemaakt 
+    
+    set Y, 31                       ; Weer 32 bits nodig om een volledige data te krijgen
+    wait 1 pin 0
+    jmp start                       ; Terug naar het begin om de data bits to kunnen ontvangen
+
+Measure_High_Value:    
+    nop [13]                        ; Wacht 16 cyles zodat een 0 bit al voorij is maar een 1 bit nog niet
+    jmp y-- Not_Last_Bit            ; Er is wordt straks 1 bit ontvangen en kijken of er dan al 32 zijn
+    
+    in PINS, 1                      ; Laatste bit input neemen
+    set Y, 31                       ; Y terug zetten naar 31 voor volgende signalen. Er zou nog wel een header moeten komen
+    irq 0 rel                       ; interupt flag aanzeten voor pio lijn 0 en wachten tot hij is verwerkt
+    jmp start
+
+Not_Last_Bit:
+    in PINS, 1                      ; Waarde die op dit moment op de pin staat in de fifo buffer zetten
+.wrap
+

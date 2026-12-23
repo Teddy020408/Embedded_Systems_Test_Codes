@@ -45,7 +45,10 @@ add_custom_command(
 )
 
 add_executable(ESP_AT test.c 
+    ESP.c
+    ${CMAKE_CURRENT_BINARY_DIR}/index_html.h
 )
+
 
 target_include_directories(ESP_AT PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
